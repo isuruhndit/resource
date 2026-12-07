@@ -1,0 +1,69 @@
+﻿:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, "Nirmala UI", "Iskoola Pota", sans-serif;
+  color: #1d2924;
+  background: #f6f7f3;
+  --green: #165644;
+  --line: #dce3db;
+  --muted: #52635b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.top { background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 68px; font-weight: 700; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--green); color: white; font-family: Georgia, serif; }
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: clamp(24px, 5vw, 55px); margin: 30px 0; border-radius: 24px; background: #e2eee4; border: 1px solid #d4e5d7; }
+h1 { font: 500 clamp(2.7rem, 7vw, 5rem)/1.04 Georgia, serif; letter-spacing: -.05em; margin: 0; }
+.hero p { margin: 12px 0 0; color: var(--muted); }
+h2 { font-size: 1rem; margin: 0; }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+.panel, .search, .card, .empty { background: white; border: 1px solid var(--line); border-radius: 16px; }
+.filters { padding: 18px; }
+.filters nav { display: grid; gap: 4px; margin: 10px 0 20px; }
+.filters nav button { text-align: left; overflow-wrap: anywhere; }
+.filters nav button[aria-pressed="true"] { background: #e2eee4; color: #124b3a; }
+.search { display: flex; align-items: center; padding: 0 15px; gap: 10px; }
+.search span { font-size: 1.6rem; color: var(--green); }
+.search input { border: 0; padding-inline: 0; background: transparent; }
+#count { padding: 16px 0 10px; color: var(--muted); }
+#results { display: grid; gap: 10px; }
+.card, .empty { padding: 20px; }
+.empty { text-align: center; padding: 48px 20px; }
+.empty p, footer, .hint { color: var(--muted); }
+.empty p { margin: 6px 0 16px; }
+.card h3 { margin: 0; font-size: 1.12rem; }
+.card h3 a { color: var(--green); overflow-wrap: anywhere; }
+.card p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.card small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.card-head, .dialog-heading, .note-heading, .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+footer { padding: 24px 0; font-size: .875rem; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; padding: 9px 13px; border: 1px solid transparent; border-radius: 9px; font-weight: 650; }
+.primary { background: var(--green); color: white; flex-shrink: 0; }
+.primary:hover { background: #104433; }
+.quiet { background: #f2f5f0; color: var(--green); }
+.quiet:hover { border-color: #9eb6a8; }
+input, select, textarea { width: 100%; border: 1px solid #c8d5ca; border-radius: 9px; padding: 9px 11px; background: white; }
+label { font-weight: 600; font-size: .9rem; }
+label > input, label > select { margin-top: 4px; }
+.search input { margin-top: 0; }
+:focus-visible { outline: 2px solid #2a8064; outline-offset: 2px; }
+dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); border: 1px solid var(--line); border-radius: 18px; color: inherit; padding: 22px; }
+dialog::backdrop { background: #12251dc0; }
+form { display: grid; gap: 12px; }
+.dialog-heading h2 { font-size: 1.4rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.toggle { display: inline-flex; gap: 7px; align-items: center; }
+.toggle input { width: auto; margin: 0; accent-color: var(--green); }
+textarea { resize: vertical; }
+.hint, #form-error { margin: 0; font-size: .9rem; }
+#form-error:empty, #storage-error:empty { display: none; }
+#form-error, #storage-error, #delete { color: #9a292a; }
+.actions button:last-child { margin-left: auto; }
+[hidden] { display: none !important; }
+@media (max-width: 650px) {
+  .hero { align-items: flex-start; flex-direction: column; margin: 20px 0; }
+  .layout { grid-template-columns: 1fr; gap: 14px; }
+  .filters nav { display: flex; flex-wrap: wrap; }
+}

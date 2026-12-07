@@ -1,0 +1,53 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A personal library for links, videos and Sinhala notes.">
+  <title>Resource Library</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./sinhala.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">R</span> Resource Library</div></header>
+  <main class="shell">
+    <section class="hero">
+      <div><h1>Your library</h1><p>Keep useful links, videos and notes in one place.</p></div>
+      <button class="primary" id="add" type="button">＋ Add resource</button>
+    </section>
+    <div class="layout">
+      <aside class="panel filters" aria-label="Filters">
+        <h2>Categories</h2>
+        <nav id="categories" aria-label="Categories"></nav>
+        <label for="type-filter">Resource type</label>
+        <select id="type-filter"><option value="">All types</option><option>Link</option><option>Video</option></select>
+      </aside>
+      <section class="collection" aria-label="Saved resources">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search resources" placeholder="Search links, notes or categories…"></label>
+        <h2 id="count" aria-live="polite"></h2>
+        <div id="results"></div>
+      </section>
+    </div>
+    <footer>Resources are saved in this browser.</footer>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="resource-form">
+      <div class="dialog-heading"><h2 id="editor-title">Add resource</h2><button type="button" class="quiet" id="cancel" aria-label="Close">✕</button></div>
+      <label>Title<input id="title" required maxlength="200" autofocus></label>
+      <label>URL<input id="url" type="url" placeholder="https://example.com" required></label>
+      <div class="fields">
+        <label>Category<input id="category" list="category-options" placeholder="e.g. Learning" maxlength="80"><datalist id="category-options"></datalist></label>
+        <label>Resource type<select id="kind"><option>Link</option><option>Video</option></select></label>
+      </div>
+      <div class="note-heading"><label for="description">Description</label><label class="toggle"><input id="singlish" type="checkbox"> Singlish to Sinhala</label></div>
+      <textarea id="description" rows="5" maxlength="12000" aria-describedby="sinhala-help"></textarea>
+      <p class="hint" id="sinhala-help" hidden>Type <b>ayubowan</b> then press Space to get <span lang="si">ආයුබෝවන්</span>. You can also convert a selected word or phrase.</p>
+      <button type="button" class="quiet" id="convert" hidden>Convert selection or current word</button>
+      <p id="form-error" role="alert"></p>
+      <div class="actions"><button type="button" class="quiet" id="delete" hidden>Delete resource</button><button type="submit" class="primary">Save resource</button></div>
+    </form>
+  </dialog>
+  <p class="shell" id="storage-error" role="alert"></p>
+</body>
+</html>
