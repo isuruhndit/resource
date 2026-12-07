@@ -18,7 +18,10 @@
     </section>
     <div class="layout">
       <aside class="panel filters" aria-label="Filters">
-        <h2>Categories</h2>
+        <div class="category-heading">
+          <h2>Categories</h2>
+          <button class="quiet" id="add-category" type="button">＋ Add</button>
+        </div>
         <nav id="categories" aria-label="Categories"></nav>
         <label for="type-filter">Resource type</label>
         <select id="type-filter"><option value="">All types</option><option>Link</option><option>Video</option></select>
@@ -40,12 +43,22 @@
         <label>Category<input id="category" list="category-options" placeholder="e.g. Learning" maxlength="80"><datalist id="category-options"></datalist></label>
         <label>Resource type<select id="kind"><option>Link</option><option>Video</option></select></label>
       </div>
+      <label>Subcategory<input id="subcategory" list="subcategory-options" placeholder="Optional" maxlength="80"><datalist id="subcategory-options"></datalist></label>
       <div class="note-heading"><label for="description">Description</label><label class="toggle"><input id="singlish" type="checkbox"> Singlish to Sinhala</label></div>
       <textarea id="description" rows="5" maxlength="12000" aria-describedby="sinhala-help"></textarea>
       <p class="hint" id="sinhala-help" hidden>Type <b>ayubowan</b> then press Space to get <span lang="si">ආයුබෝවන්</span>. You can also convert a selected word or phrase.</p>
       <button type="button" class="quiet" id="convert" hidden>Convert selection or current word</button>
       <p id="form-error" role="alert"></p>
       <div class="actions"><button type="button" class="quiet" id="delete" hidden>Delete resource</button><button type="submit" class="primary">Save resource</button></div>
+    </form>
+  </dialog>
+  <dialog id="category-editor" aria-labelledby="category-editor-title">
+    <form id="category-form">
+      <div class="dialog-heading"><h2 id="category-editor-title">Add category</h2><button class="quiet" id="cancel-category" type="button" aria-label="Close">✕</button></div>
+      <label>Name<input id="category-name" required maxlength="80" autofocus></label>
+      <label>Parent category<select id="parent-category"></select></label>
+      <p id="category-error" role="alert"></p>
+      <div class="actions"><button class="primary" type="submit">Save category</button></div>
     </form>
   </dialog>
   <p class="shell" id="storage-error" role="alert"></p>

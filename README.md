@@ -1,6 +1,8 @@
 ﻿# Resource Library
 
-Save web links and videos, write notes in English or Sinhala, and organize your library with custom categories. Search matches titles, URLs, categories, types, and descriptions.
+Save web links and videos, write notes in English or Sinhala, and organize your library with custom categories. Search matches titles, URLs, categories, subcategories, types, and descriptions.
+
+Use **Categories → Add** to save a top-level category, or choose a parent to save a subcategory. Both are available when adding or editing a resource. Select a category in the sidebar to see all its resources, or select a subcategory to narrow the list.
 
 ## Run locally
 
