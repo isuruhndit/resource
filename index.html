@@ -24,7 +24,7 @@
         </div>
         <nav id="categories" aria-label="Categories"></nav>
         <label for="type-filter">Resource type</label>
-        <select id="type-filter"><option value="">All types</option><option>Link</option><option>Video</option></select>
+        <select id="type-filter"><option value="">All types</option><option value="Link">Link</option><option value="Video">Video</option></select>
       </aside>
       <section class="collection" aria-label="Saved resources">
         <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search resources" placeholder="Search links, notes or categories…"></label>
@@ -41,7 +41,7 @@
       <label>URL<input id="url" type="url" placeholder="https://example.com" required></label>
       <div class="fields">
         <label>Category<input id="category" list="category-options" placeholder="e.g. Learning" maxlength="80"><datalist id="category-options"></datalist></label>
-        <label>Resource type<select id="kind"><option>Link</option><option>Video</option></select></label>
+        <label>Resource type<select id="kind"><option value="Link">Link</option><option value="Video">Video</option></select></label>
       </div>
       <label>Subcategory<input id="subcategory" list="subcategory-options" placeholder="Optional" maxlength="80"><datalist id="subcategory-options"></datalist></label>
       <div class="note-heading"><label for="description">Description</label><label class="toggle"><input id="singlish" type="checkbox"> Singlish to Sinhala</label></div>

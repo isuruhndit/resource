@@ -27,13 +27,28 @@ function openUrl(value) {
   return null;
 }
 
-function readResources() {
+function readResources(unreadable = []) {
   const stored = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
   if (!Array.isArray(stored)) throw new Error("Invalid library");
-  return stored.filter((entry) => entry &&
-    ["id", "title", "url", "description", "category"].every((key) => typeof entry[key] === "string") &&
-    ["Link", "Video"].includes(entry.kind) && openUrl(entry.url))
-    .map((entry) => ({ ...entry, subcategory: typeof entry.subcategory === "string" ? entry.subcategory : "" }));
+  const records = [];
+  for (const entry of stored) {
+    if (!entry || typeof entry.title !== "string" || !openUrl(entry.url) ||
+        !["string", "number"].includes(typeof entry.id)) {
+      unreadable.push(entry);
+      continue;
+    }
+    records.push({
+      ...entry,
+      id: String(entry.id),
+      kind: /^video$/i.test(entry.kind ?? entry.type) ? "Video" : "Link",
+      category: String(entry.category ?? ""),
+      subcategory: String(entry.subcategory ?? ""),
+      description: String(entry.description ?? "")
+    });
+  }
+  byId("storage-error").textContent = unreadable.length
+    ? "Some saved resources could not be displayed. Their data is still stored." : "";
+  return records;
 }
 
 function readCategories() {
@@ -75,8 +90,11 @@ function updateSubcategoryOptions() {
 function saveResources(change) {
   try {
     if (!storageAvailable) throw new Error("Storage unavailable");
-    const next = change(readResources());
-    localStorage.setItem(storageKey, JSON.stringify(next));
+    const unreadable = [];
+    const next = change(readResources(unreadable));
+    const serialized = JSON.stringify([...next, ...unreadable]);
+    localStorage.setItem(storageKey, serialized);
+    if (localStorage.getItem(storageKey) !== serialized) throw new Error("Save failed");
     resources = next;
     return true;
   } catch {
@@ -364,4 +382,11 @@ window.addEventListener("storage", (event) => {
   }
 });
 
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) {
+    search.value = "";
+    typeFilter.value = "";
+    renderResults();
+  }
+});
 render();
