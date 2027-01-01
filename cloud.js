@@ -17,7 +17,7 @@ function showBrowserSummary() {
     summary.hidden = !count && !categories;
     summary.textContent = `This browser has ${count} resources and ${categories} saved categories. ` +
       (account ? "Choose Import from this browser to copy missing items to your account."
-        : "Sign in or create an account here, then choose Import from this browser.");
+        : "Sign in here, then choose Import from this browser.");
   } catch {
     summary.hidden = false;
     summary.textContent = "Could not read this browser’s library. Keep your browser data intact.";
@@ -31,7 +31,7 @@ function display(row) {
   savedCategories = row.categories;
   singlish.checked = row.singlish;
   byId("library").hidden = false;
-  statusLine.textContent = account.email + " · Saved in database";
+  statusLine.textContent = "Library" + " · Saved in database";
   render();
 }
 
@@ -48,7 +48,7 @@ async function run(action) {
   } catch (error) {
     statusLine.textContent = account
       ? "Database request failed. Refresh to check the latest saved version before retrying."
-      : "Sign-in failed. Check your email, password and network.";
+      : "Sign-in failed. Check your username, password and network.";
     throw error;
   } finally {
     busy = false;
@@ -60,13 +60,18 @@ async function run(action) {
 async function loadLibrary() {
   const { data, error } = await db.auth.getSession();
   if (error) throw error;
+  if (data.session && data.session.user.email !== libraryEmail) {
+    await db.auth.signOut({ scope: "local" });
+    location.reload();
+    return;
+  }
   account = data.session?.user;
   showBrowserSummary();
   byId("connect").hidden = Boolean(account);
   byId("connected").hidden = !account;
   byId("library").hidden = !account || cloud?.owner !== account.id;
   if (!account) {
-    statusLine.textContent = creatingAccount ? "Create your Resource Library account" : "Sign in to access your library on any device";
+    statusLine.textContent = "Sign in to access your library on any device";
     return;
   }
   const owner = account.id;
@@ -89,41 +94,20 @@ function writeCloud(next, categories, singlish = cloud.singlish) {
 }
 
 const refresh = () => run(loadLibrary).catch(() => {});
-let creatingAccount = false;
-function setAuthMode(signup) {
-  creatingAccount = signup;
-  byId("auth-submit").textContent = signup ? "Create account" : "Sign in";
-  byId("signup").textContent = signup ? "Already registered? Sign in" : "New here? Create account";
-  byId("password").autocomplete = signup ? "new-password" : "current-password";
-  byId("password").minLength = signup ? 6 : 0;
-  byId("password-help").hidden = !signup;
-  statusLine.textContent = signup ? "Create your Resource Library account" : "Sign in to your library";
-}
-byId("signup").onclick = () => setAuthMode(!creatingAccount);
-setAuthMode(location.hash === "#signup");
+const libraryEmail = "library@resource.invalid";
 byId("connect").onsubmit = event => {
   event.preventDefault();
-  const signup = creatingAccount;
-  if (signup && byId("password").value.length < 6) {
-    statusLine.textContent = "Choose a password with at least 6 characters.";
-    return;
-  }
   run(async () => {
-    statusLine.textContent = signup ? "Creating account…" : "Signing in…";
-    const credentials = { email: byId("email").value.trim(), password: byId("password").value };
+    statusLine.textContent = "Signing in?";
+    const username = byId("username").value.trim().toLowerCase();
+    const password = byId("password").value;
     byId("password").value = "";
-    const result = signup ? await db.auth.signUp({
-      ...credentials, options: { emailRedirectTo: "https://isuruhndit.github.io/resource/" }
-    }) : await db.auth.signInWithPassword(credentials);
+    const result = username === "library"
+      ? await db.auth.signInWithPassword({ email: libraryEmail, password })
+      : { error: { code: "invalid_credentials" } };
     if (result.error) {
       statusLine.textContent = result.error.code === "invalid_credentials"
-        ? "Email or password incorrect. If you’re new, choose Create account below."
-        : result.error.message;
-      return;
-    }
-    if (!result.data.session) {
-      setAuthMode(false);
-      statusLine.textContent = "Check your email to confirm your account, then sign in.";
+        ? "Incorrect username or password." : result.error.message;
       return;
     }
     await loadLibrary();
@@ -137,7 +121,7 @@ byId("disconnect").onclick = () => run(async () => {
 }).catch(() => {});
 
 byId("import").onclick = async () => {
-  if (!cloud || !confirm("Import missing records and the local typing preference into " + account.email + "? Previously deleted items may return.")) return;
+  if (!cloud || !confirm("Import missing records and the local typing preference into your library? Previously deleted items may return.")) return;
   try {
     const ids = new Set(resources.map(item => item.id));
     const missing = readResources().filter(item => {
