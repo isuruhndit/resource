@@ -66,7 +66,7 @@ async function loadLibrary() {
   byId("connected").hidden = !account;
   byId("library").hidden = !account || cloud?.owner !== account.id;
   if (!account) {
-    statusLine.textContent = "Sign in to access your library on any device";
+    statusLine.textContent = creatingAccount ? "Create your Resource Library account" : "Sign in to access your library on any device";
     return;
   }
   const owner = account.id;
@@ -89,20 +89,40 @@ function writeCloud(next, categories, singlish = cloud.singlish) {
 }
 
 const refresh = () => run(loadLibrary).catch(() => {});
+let creatingAccount = false;
+function setAuthMode(signup) {
+  creatingAccount = signup;
+  byId("auth-submit").textContent = signup ? "Create account" : "Sign in";
+  byId("signup").textContent = signup ? "Already registered? Sign in" : "New here? Create account";
+  byId("password").autocomplete = signup ? "new-password" : "current-password";
+  byId("password").minLength = signup ? 6 : 0;
+  byId("password-help").hidden = !signup;
+  statusLine.textContent = signup ? "Create your Resource Library account" : "Sign in to your library";
+}
+byId("signup").onclick = () => setAuthMode(!creatingAccount);
+setAuthMode(location.hash === "#signup");
 byId("connect").onsubmit = event => {
   event.preventDefault();
-  const signup = event.submitter === byId("signup");
+  const signup = creatingAccount;
+  if (signup && byId("password").value.length < 6) {
+    statusLine.textContent = "Choose a password with at least 6 characters.";
+    return;
+  }
   run(async () => {
+    statusLine.textContent = signup ? "Creating account…" : "Signing in…";
     const credentials = { email: byId("email").value.trim(), password: byId("password").value };
     byId("password").value = "";
     const result = signup ? await db.auth.signUp({
       ...credentials, options: { emailRedirectTo: "https://isuruhndit.github.io/resource/" }
     }) : await db.auth.signInWithPassword(credentials);
     if (result.error) {
-      statusLine.textContent = result.error.message;
+      statusLine.textContent = result.error.code === "invalid_credentials"
+        ? "Email or password incorrect. If you’re new, choose Create account below."
+        : result.error.message;
       return;
     }
     if (!result.data.session) {
+      setAuthMode(false);
       statusLine.textContent = "Check your email to confirm your account, then sign in.";
       return;
     }

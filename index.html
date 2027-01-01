@@ -10,7 +10,7 @@
   <script defer src="./app.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script defer src="./config.js"></script>
-  <script defer src="./cloud.js"></script>
+  <script defer src="./cloud.js?v=2"></script>
 </head>
 <body>
   <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">R</span> Resource Library</div></header>
@@ -21,8 +21,9 @@
       <form id="connect" hidden>
         <label>Email<input id="email" type="email" required autocomplete="username"></label>
         <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
-        <button class="primary">Sign in</button>
-        <button class="quiet" id="signup" type="submit">Create account</button>
+        <p id="password-help" class="hint" hidden>Use at least 6 characters. Check your inbox after creating your account.</p>
+        <button class="primary" id="auth-submit" type="submit">Sign in</button>
+        <button class="quiet" id="signup" type="button">New here? Create account</button>
       </form>
       <div id="connected" hidden>
         <button class="quiet" id="import">Import from this browser</button>
