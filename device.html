@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enable this device · Resource Library</title>
+<link rel="stylesheet" href="./styles.css">
+<main class="shell">
+  <h1>Enable this device</h1>
+  <p>Use your existing library password once on a trusted browser. Future visits open the library directly.</p>
+  <form id="enable">
+    <label>Library password<input id="secret" type="password" autocomplete="current-password" required></label>
+    <button class="primary" disabled>Enable this device</button>
+    <p id="message" role="status"></p>
+  </form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="./config.js"></script>
+<script>
+const form = document.querySelector("form");
+const button = form.querySelector("button");
+const message = document.querySelector("#message");
+const client = supabase.createClient(libraryConfig.url, libraryConfig.publishableKey,
+  {auth: {storageKey: "resource-library-auth"}});
+form.onsubmit = async event => {
+  event.preventDefault();
+  button.disabled = true;
+  message.textContent = "Connecting…";
+  const password = document.querySelector("#secret").value;
+  form.reset();
+  try {
+    const {error} = await client.auth.signInWithPassword({email: "library@resource.invalid", password});
+    if (error) throw error;
+    location.replace("./?direct=4");
+  } catch {
+    message.textContent = "Could not enable this device. Check your password and connection.";
+    button.disabled = false;
+  }
+};
+button.disabled = false;
+</script>
+</html>

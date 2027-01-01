@@ -17,7 +17,7 @@ function showBrowserSummary() {
     summary.hidden = !count && !categories;
     summary.textContent = `This browser has ${count} resources and ${categories} saved categories. ` +
       (account ? "Choose Import from this browser to copy missing items to your account."
-        : "Sign in here, then choose Import from this browser.");
+        : "Enable this device, then choose Import from this browser.");
   } catch {
     summary.hidden = false;
     summary.textContent = "Could not read this browser’s library. Keep your browser data intact.";
@@ -48,7 +48,7 @@ async function run(action) {
   } catch (error) {
     statusLine.textContent = account
       ? "Database request failed. Refresh to check the latest saved version before retrying."
-      : "Sign-in failed. Check your username, password and network.";
+      : "Unable to open the library. Check your connection.";
     throw error;
   } finally {
     busy = false;
@@ -66,12 +66,12 @@ async function loadLibrary() {
     return;
   }
   account = data.session?.user;
+  byId("setup").hidden = Boolean(account);
   showBrowserSummary();
-  byId("connect").hidden = Boolean(account);
   byId("connected").hidden = !account;
   byId("library").hidden = !account || cloud?.owner !== account.id;
   if (!account) {
-    statusLine.textContent = "Sign in to access your library on any device";
+    statusLine.textContent = "This device needs access to your private library.";
     return;
   }
   const owner = account.id;
@@ -95,24 +95,6 @@ function writeCloud(next, categories, singlish = cloud.singlish) {
 
 const refresh = () => run(loadLibrary).catch(() => {});
 const libraryEmail = "library@resource.invalid";
-byId("connect").onsubmit = event => {
-  event.preventDefault();
-  run(async () => {
-    statusLine.textContent = "Signing in?";
-    const username = byId("username").value.trim().toLowerCase();
-    const password = byId("password").value;
-    byId("password").value = "";
-    const result = username === "library"
-      ? await db.auth.signInWithPassword({ email: libraryEmail, password })
-      : { error: { code: "invalid_credentials" } };
-    if (result.error) {
-      statusLine.textContent = result.error.code === "invalid_credentials"
-        ? "Incorrect username or password." : result.error.message;
-      return;
-    }
-    await loadLibrary();
-  }).catch(() => {});
-};
 byId("refresh").onclick = refresh;
 byId("disconnect").onclick = () => run(async () => {
   const { error } = await db.auth.signOut({ scope: "local" });

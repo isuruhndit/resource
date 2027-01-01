@@ -10,23 +10,19 @@
   <script defer src="./app.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script defer src="./config.js"></script>
-  <script defer src="./cloud.js?v=3"></script>
+  <script defer src="./cloud.js?v=4"></script>
 </head>
 <body>
   <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">R</span> Resource Library</div></header>
   <main class="shell">
     <section class="panel" style="margin-top:18px;padding:16px">
       <strong id="sync-status" role="status">Connecting to database…</strong>
+      <a id="setup" href="./device.html" hidden>Enable this device</a>
       <p id="browser-summary" hidden></p>
-      <form id="connect" hidden>
-        <label>Username<input id="username" type="text" required autocomplete="username"></label>
-        <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
-        <button class="primary" id="auth-submit" type="submit">Sign in</button>
-      </form>
       <div id="connected" hidden>
         <button class="quiet" id="import">Import from this browser</button>
         <button class="quiet" id="refresh">Refresh</button>
-        <button class="quiet" id="disconnect">Sign out</button>
+        <button class="quiet" id="disconnect">Forget this device</button>
       </div>
     </section>
     <div id="library" hidden>
