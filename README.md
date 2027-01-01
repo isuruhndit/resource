@@ -21,6 +21,8 @@ Paste or type Unicode Sinhala directly into the Description field. To type phone
 
 [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## Storage
+## Database setup
 
-Records are saved with browser local storage. Each browser profile and site origin has its own library. Clearing the site's browser data clears its saved resources. GitHub Pages hosts the app files, and saved records stay in the browser.
+Create a Supabase project and run database.sql once in its SQL editor. Set url and publishableKey in config.js using the project URL and public publishable key. Never put a secret or service role key in the site. Set the authentication Site URL to https://isuruhndit.github.io/resource/ and enable email/password sign-in. Deploy only after setup.
+
+Each account owns one PostgreSQL row containing resources, categories and the Singlish preference. A revision check rejects stale writes. Refresh before repeating a conflicting edit. Sign in with the same account on each device. In the original browser profile, choose **Import from this browser** once. This copies missing records and the typing preference, preserves database records with matching IDs and leaves browser data intact. Repeating an import can restore deleted records. New writes require a connection. Browser storage retains the login session and any legacy records.

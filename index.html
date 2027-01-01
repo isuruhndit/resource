@@ -8,10 +8,29 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./sinhala.js"></script>
   <script defer src="./app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./cloud.js"></script>
 </head>
 <body>
   <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">R</span> Resource Library</div></header>
   <main class="shell">
+    <section class="panel" style="margin-top:18px;padding:16px">
+      <strong id="sync-status" role="status">Connecting to database…</strong>
+      <p id="browser-summary" hidden></p>
+      <form id="connect" hidden>
+        <label>Email<input id="email" type="email" required autocomplete="username"></label>
+        <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
+        <button class="primary">Sign in</button>
+        <button class="quiet" id="signup" type="submit">Create account</button>
+      </form>
+      <div id="connected" hidden>
+        <button class="quiet" id="import">Import from this browser</button>
+        <button class="quiet" id="refresh">Refresh</button>
+        <button class="quiet" id="disconnect">Sign out</button>
+      </div>
+    </section>
+    <div id="library" hidden>
     <section class="hero">
       <div><h1>Your library</h1><p>Keep useful links, videos and notes in one place.</p></div>
       <button class="primary" id="add" type="button">＋ Add resource</button>
@@ -32,7 +51,8 @@
         <div id="results"></div>
       </section>
     </div>
-    <footer>Resources are saved in this browser.</footer>
+    <footer>Saved to your account database</footer>
+    </div>
   </main>
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="resource-form">

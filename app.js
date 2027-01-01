@@ -15,7 +15,7 @@ let selectedSubcategory = null;
 let savedCategories = [];
 let editingId = null;
 let resources = [];
-let storageAvailable = true;
+let cloud = null;
 
 function openUrl(value) {
   try {
@@ -57,15 +57,6 @@ function readCategories() {
   return stored.filter((entry) => entry && typeof entry.category === "string" && typeof entry.subcategory === "string");
 }
 
-try {
-  resources = readResources();
-  savedCategories = readCategories();
-  singlish.checked = localStorage.getItem("resource-library-singlish") === "on";
-} catch {
-  storageAvailable = false;
-  byId("storage-error").textContent = "The saved library could not be loaded. Check your browser storage settings.";
-}
-
 function categoryTree(entries = [...savedCategories, ...resources]) {
   const tree = new Map();
   for (const { category, subcategory } of entries) {
@@ -87,18 +78,12 @@ function updateSubcategoryOptions() {
   byId("subcategory-options").replaceChildren(...names.map((name) => new Option(name, name)));
 }
 
-function saveResources(change) {
+async function saveResources(change) {
   try {
-    if (!storageAvailable) throw new Error("Storage unavailable");
-    const unreadable = [];
-    const next = change(readResources(unreadable));
-    const serialized = JSON.stringify([...next, ...unreadable]);
-    localStorage.setItem(storageKey, serialized);
-    if (localStorage.getItem(storageKey) !== serialized) throw new Error("Save failed");
-    resources = next;
+    await writeCloud(change(resources), savedCategories);
     return true;
   } catch {
-    byId("form-error").textContent = "Changes could not be saved. Check your browser storage settings.";
+    byId("form-error").textContent = "Database save failed. Refresh before retrying.";
     return false;
   }
 }
@@ -119,11 +104,7 @@ function button(label, action, className = "quiet") {
 
 function openEditor(entry) {
   form.reset();
-  try {
-    singlish.checked = localStorage.getItem("resource-library-singlish") === "on";
-  } catch {
-    singlish.checked = false;
-  }
+  singlish.checked = cloud.singlish;
   updateTypingControls();
   editingId = entry?.id ?? null;
   byId("editor-title").textContent = entry ? "Edit resource" : "Add resource";
@@ -234,7 +215,7 @@ function render() {
   renderResults();
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const title = byId("title").value.trim();
   const url = openUrl(byId("url").value.trim());
@@ -258,7 +239,7 @@ form.addEventListener("submit", (event) => {
     kind: byId("kind").value,
     description: description.value.trim()
   };
-  if (!saveResources((current) => editingId
+  if (!await saveResources((current) => editingId
     ? current.map((item) => item.id === editingId ? entry : item)
     : [entry, ...current])) return;
   editor.close();
@@ -269,9 +250,9 @@ form.addEventListener("submit", (event) => {
   render();
 });
 
-byId("delete").addEventListener("click", () => {
+byId("delete").addEventListener("click", async () => {
   if (!confirm("Delete this resource?")) return;
-  if (!saveResources((current) => current.filter((entry) => entry.id !== editingId))) return;
+  if (!await saveResources((current) => current.filter((entry) => entry.id !== editingId))) return;
   editor.close();
   render();
   byId("add").focus();
@@ -302,7 +283,7 @@ byId("add-category").addEventListener("click", () => {
 });
 
 byId("cancel-category").addEventListener("click", () => categoryEditor.close());
-categoryForm.addEventListener("submit", (event) => {
+categoryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = byId("category-name").value.trim();
   if (!name) {
@@ -311,20 +292,19 @@ categoryForm.addEventListener("submit", (event) => {
   }
   const parent = parentCategory.value;
   try {
-    const current = readCategories();
-    const tree = categoryTree([...current, ...readResources()]);
+    const current = savedCategories;
+    const tree = categoryTree([...current, ...resources]);
     const duplicate = parent ? tree.get(normalize(parent))?.children.has(normalize(name)) : tree.has(normalize(name));
     if (duplicate) {
       categoryError.textContent = "This name already exists at this level.";
       return;
     }
     const next = [...current, { category: parent || name, subcategory: parent ? name : "" }];
-    localStorage.setItem(categoryKey, JSON.stringify(next));
-    savedCategories = next;
+    await writeCloud(resources, next);
     categoryEditor.close();
     render();
   } catch {
-    categoryError.textContent = "The category could not be saved. Check your browser storage settings.";
+    categoryError.textContent = "Database save failed. Refresh before retrying.";
   }
 });
 
@@ -333,12 +313,14 @@ function updateTypingControls() {
   byId("convert").hidden = !singlish.checked;
 }
 
-singlish.addEventListener("change", () => {
+singlish.addEventListener("change", async () => {
   updateTypingControls();
   try {
-    localStorage.setItem("resource-library-singlish", singlish.checked ? "on" : "off");
+    await writeCloud(resources, savedCategories, singlish.checked);
   } catch {
-    // The toggle still works for the open editor.
+    singlish.checked = cloud.singlish;
+    updateTypingControls();
+    byId("form-error").textContent = "Preference was not saved. Refresh and try again.";
   }
 });
 
@@ -369,17 +351,6 @@ byId("convert").addEventListener("click", () => {
     description.setRangeText(converted, start, end, "end");
   }
   description.focus();
-});
-
-window.addEventListener("storage", (event) => {
-  if (event.key !== storageKey && event.key !== categoryKey && event.key !== null) return;
-  try {
-    resources = readResources();
-    savedCategories = readCategories();
-    render();
-  } catch {
-    byId("storage-error").textContent = "The saved library could not be refreshed.";
-  }
 });
 
 window.addEventListener("pageshow", (event) => {
